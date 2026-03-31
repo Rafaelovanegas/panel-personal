@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Personal - Rafael Vanegas</title>
+  <style>
+    /* ── RESET & VARIABLES ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #0d0d0d;
+      --surface:   #161616;
+      --card:      #1e1e1e;
+      --card2:     #252525;
+      --border:    #2e2e2e;
+      --gold:      #c9a84c;
+      --gold-lt:   #e6c97e;
+      --gold-dk:   #9a7830;
+      --text:      #e8e8e8;
+      --text-muted:#8a8a8a;
+      --green:     #3ecf8e;
+      --red:       #e05555;
+      --yellow:    #f0b429;
+      --blue:      #4a9eff;
+      --radius:    10px;
+      --shadow:    0 4px 24px rgba(0,0,0,.55);
+    }
+    html { font-size: 15px; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    button { cursor: pointer; border: none; outline: none; font-family: inherit; }
+    input, textarea, select { font-family: inherit; outline: none; border: none; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--surface); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dk); border-radius: 3px; }
+
+    /* ── HEADER ────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, #111 0%, #1a1500 100%);
+      border-bottom: 1px solid var(--gold-dk);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 20px rgba(0,0,0,.7);
+    }
+    .header-brand { display: flex; align-items: center; gap: .75rem; }
+    .header-brand .icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dk));
+      border-radius: 10px;
+      display: grid; place-items: center;
+      font-size: 1.2rem; color: #111; font-weight: 900;
+      box-shadow: 0 0 12px rgba(201,168,76,.4);
+    }
+    .header-brand h1 {
+      font-size: 1.05rem; font-weight: 700;
+      background: linear-gradient(90deg, var(--gold-lt), var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      line-height: 1.2;
+    }
+    .header-brand p { font-size: .72rem; color: var(--text-muted); margin-top: 1px; }
+    .header-date { font-size: .78rem; color: var(--text-muted); text-align: right; }
+    .header-date strong { color: var(--gold); font-size: .85rem; display: block; }
+
+    /* ── TABS ──────────────────────────────────────────── */
+    .tabs-bar {
+      display: flex;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      padding: 0 .5rem;
+      gap: .25rem;
+    }
+    .tabs-bar::-webkit-scrollbar { height: 3px; }
+    .tab-btn {
+      display: flex; align-items: center; gap: .45rem;
+      padding: .9rem 1.2rem;
+      background: none;
+      color: var(--text-muted);
+      font-size: .82rem; font-weight: 600;
+      letter-spacing: .03em;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: all .2s;
+    }
+    .tab-btn:hover { color: var(--gold-lt); }
+    .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+    .tab-btn .ti { font-size: 1rem; }
+
+    /* ── MAIN LAYOUT ────────────────────────────────────── */
+    main { padding: 1.5rem; max-width: 960px; margin: 0 auto; }
+    .tab-panel { display: none; animation: fadeIn .25s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── CARDS ──────────────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: .78rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .1em;
+      color: var(--gold);
+      margin-bottom: 1rem;
+      display: flex; align-items: center; gap: .4rem;
+    }
+    .card-title::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, var(--gold-dk), transparent);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; }
+    @media(max-width:600px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* ── STAT BOXES ─────────────────────────────────────── */
+    .stat-box {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      text-align: center;
+    }
+    .stat-box .label { font-size: .7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: .4rem; }
+    .stat-box .value { font-size: 1.5rem; font-weight: 700; }
+    .stat-box .value.green { color: var(--green); }
+    .stat-box .value.red   { color: var(--red); }
+    .stat-box .value.gold  { color: var(--gold); }
+
+    /* ── FORM CONTROLS ─────────────────────────────────── */
+    .form-group { margin-bottom: .9rem; }
+    .form-group label { display: block; font-size: .72rem; color: var(--text-muted); margin-bottom: .35rem; text-transform: uppercase; letter-spacing: .06em; }
+    .form-control {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      padding: .55rem .8rem;
+      font-size: .88rem;
+      transition: border-color .2s;
+    }
+    .form-control:focus { border-color: var(--gold-dk); }
+    textarea.form-control { resize: vertical; min-height: 90px; }
+    select.form-control { appearance: none; cursor: pointer; }
+
+    /* ── BUTTONS ────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .55rem 1.1rem;
+      border-radius: 7px;
+      font-size: .83rem; font-weight: 600;
+      transition: all .18s;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dk));
+      color: #111;
+    }
+    .btn-gold:hover { filter: brightness(1.12); box-shadow: 0 2px 10px rgba(201,168,76,.35); }
+    .btn-ghost {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .btn-ghost:hover { border-color: var(--gold-dk); color: var(--gold-lt); }
+    .btn-danger { background: rgba(224,85,85,.15); border: 1px solid rgba(224,85,85,.3); color: var(--red); }
+    .btn-danger:hover { background: rgba(224,85,85,.25); }
+    .btn-sm { padding: .3rem .65rem; font-size: .75rem; }
+
+    /* ── PROGRESS BAR ───────────────────────────────────── */
+    .progress-wrap { position: relative; }
+    .progress-bar {
+      width: 100%; height: 10px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dk), var(--gold));
+      border-radius: 99px;
+      transition: width .5s ease;
+    }
+    .progress-label { font-size: .7rem; color: var(--text-muted); margin-top: .3rem; }
+
+    /* ── FINANZAS ───────────────────────────────────────── */
+    .fin-form { display: flex; gap: .5rem; flex-wrap: wrap; align-items: flex-end; }
+    .fin-form .form-group { flex: 1; min-width: 120px; margin-bottom: 0; }
+    .transaction-list { margin-top: 1rem; max-height: 260px; overflow-y: auto; }
+    .transaction-item {
+      display: flex; align-items: center; gap: .75rem;
+      padding: .6rem .8rem;
+      background: var(--card2);
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      margin-bottom: .45rem;
+    }
+    .transaction-item .dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .transaction-item .dot.income { background: var(--green); box-shadow: 0 0 5px var(--green); }
+    .transaction-item .dot.expense { background: var(--red); box-shadow: 0 0 5px var(--red); }
+    .transaction-item .info { flex: 1; min-width: 0; }
+    .transaction-item .info .desc { font-size: .84rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .transaction-item .info .meta { font-size: .7rem; color: var(--text-muted); }
+    .transaction-item .amount { font-weight: 700; font-size: .9rem; }
+    .transaction-item .amount.income { color: var(--green); }
+    .transaction-item .amount.expense { color: var(--red); }
+    .transaction-item .del-btn { color: var(--text-muted); background: none; font-size: 1rem; padding: .1rem .3rem; border-radius: 5px; }
+    .transaction-item .del-btn:hover { color: var(--red); background: rgba(224,85,85,.1); }
+
+    /* CHART */
+    .chart-wrap {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      height: 160px;
+      position: relative;
+      overflow: hidden;
+    }
+    .chart-label { font-size: .68rem; color: var(--text-muted); position: absolute; left: .6rem; top: .5rem; }
+    canvas#balanceChart { width: 100% !important; height: 120px !important; }
+
+    /* DEUDAS */
+    .deuda-item {
+      display: flex; align-items: center; gap: .6rem;
+      padding: .55rem .8rem;
+      background: var(--card2);
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      margin-bottom: .4rem;
+    }
+    .deuda-item .d-info { flex: 1; }
+    .deuda-item .d-name { font-size: .84rem; font-weight: 600; }
+    .deuda-item .d-meta { font-size: .7rem; color: var(--text-muted); }
+    .deuda-item .d-amount { color: var(--red); font-weight: 700; font-size: .88rem; margin-right: .3rem; }
+    .badge-paid { font-size: .66rem; padding: .15rem .4rem; border-radius: 99px; background: rgba(62,207,142,.15); color: var(--green); border: 1px solid rgba(62,207,142,.25); }
+    .badge-pending { font-size: .66rem; padding: .15rem .4rem; border-radius: 99px; background: rgba(240,180,41,.12); color: var(--yellow); border: 1px solid rgba(240,180,41,.25); }
+
+    /* ── PENDIENTES ─────────────────────────────────────── */
+    .priority-filters { display: flex; gap: .4rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .filter-btn {
+      padding: .3rem .75rem; border-radius: 99px;
+      font-size: .73rem; font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      transition: all .15s;
+    }
+    .filter-btn.active-all { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,.08); }
+    .filter-btn.active-high { border-color: var(--red); color: var(--red); background: rgba(224,85,85,.1); }
+    .filter-btn.active-med  { border-color: var(--yellow); color: var(--yellow); background: rgba(240,180,41,.1); }
+    .filter-btn.active-low  { border-color: var(--green); color: var(--green); background: rgba(62,207,142,.1); }
+    .task-item {
+      display: flex; align-items: flex-start; gap: .7rem;
+      padding: .7rem .9rem;
+      background: var(--card2);
+      border-radius: 8px;
+      border-left: 3px solid;
+      border-right: 1px solid var(--border);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: .45rem;
+      transition: opacity .2s;
+    }
+    .task-item.done { opacity: .45; }
+    .task-item.high { border-left-color: var(--red); }
+    .task-item.med  { border-left-color: var(--yellow); }
+    .task-item.low  { border-left-color: var(--green); }
+    .task-item input[type="checkbox"] { accent-color: var(--gold); width: 16px; height: 16px; cursor: pointer; margin-top: 2px; flex-shrink: 0; }
+    .task-item .t-info { flex: 1; }
+    .task-item .t-text { font-size: .88rem; }
+    .task-item.done .t-text { text-decoration: line-through; color: var(--text-muted); }
+    .task-item .t-meta { font-size: .68rem; color: var(--text-muted); margin-top: .15rem; }
+    .priority-badge {
+      font-size: .64rem; font-weight: 700; padding: .15rem .45rem;
+      border-radius: 99px; text-transform: uppercase; letter-spacing: .07em;
+    }
+    .priority-badge.high { background: rgba(224,85,85,.15); color: var(--red); border: 1px solid rgba(224,85,85,.3); }
+    .priority-badge.med  { background: rgba(240,180,41,.12); color: var(--yellow); border: 1px solid rgba(240,180,41,.3); }
+    .priority-badge.low  { background: rgba(62,207,142,.12); color: var(--green); border: 1px solid rgba(62,207,142,.3); }
+
+    /* ── NOTAS ──────────────────────────────────────────── */
+    .note-editor { margin-bottom: 1rem; }
+    .note-editor .note-hdr { display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem; flex-wrap: wrap; }
+    .note-editor .note-hdr span { font-size: .75rem; color: var(--gold); font-weight: 600; }
+    .note-editor .note-hdr input { flex: 1; min-width: 160px; }
+    .note-editor textarea { width: 100%; }
+    .note-actions { display: flex; gap: .5rem; margin-top: .6rem; }
+    .notes-list { margin-top: 1rem; }
+    .note-card {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: .85rem 1rem;
+      margin-bottom: .6rem;
+    }
+    .note-card .n-hdr { display: flex; align-items: center; margin-bottom: .5rem; gap: .5rem; }
+    .note-card .n-title { flex: 1; font-size: .88rem; font-weight: 600; color: var(--gold-lt); }
+    .note-card .n-date { font-size: .68rem; color: var(--text-muted); }
+    .note-card .n-body { font-size: .83rem; color: var(--text); white-space: pre-wrap; line-height: 1.6; }
+    .note-card .n-footer { display: flex; justify-content: flex-end; gap: .35rem; margin-top: .6rem; }
+
+    /* ── DASHBOARD ──────────────────────────────────────── */
+    .dash-section { margin-bottom: 1.25rem; }
+    .dash-note-preview {
+      background: var(--card2);
+      border-left: 3px solid var(--gold-dk);
+      border-radius: 0 7px 7px 0;
+      padding: .6rem .85rem;
+      margin-bottom: .45rem;
+      font-size: .82rem;
+    }
+    .dash-note-preview .dn-title { font-weight: 600; color: var(--gold-lt); margin-bottom: .15rem; }
+    .dash-note-preview .dn-body { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dash-task-row {
+      display: flex; align-items: center; gap: .6rem;
+      padding: .45rem .7rem;
+      background: var(--card2);
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      margin-bottom: .35rem;
+      font-size: .82rem;
+    }
+    .dash-task-row .dot-p { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot-p.high { background: var(--red); }
+    .dot-p.med  { background: var(--yellow); }
+    .dot-p.low  { background: var(--green); }
+    .empty-state { text-align: center; padding: 2rem 1rem; color: var(--text-muted); font-size: .82rem; }
+    .empty-state .ei { font-size: 2rem; margin-bottom: .5rem; opacity: .4; }
+
+    /* TOTALS ROW */
+    .totals-grid {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: .75rem;
+      margin-bottom: 1rem;
+    }
+    @media(max-width:600px) { .totals-grid { grid-template-columns: 1fr 1fr; } }
+
+    /* ── NOTIFICATIONS ──────────────────────────────────── */
+    #toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      background: var(--card2); border: 1px solid var(--gold-dk);
+      color: var(--text); border-radius: 8px;
+      padding: .7rem 1.2rem;
+      font-size: .82rem;
+      transform: translateY(80px); opacity: 0;
+      transition: all .3s cubic-bezier(.3,1.4,.5,1);
+      z-index: 9999; pointer-events: none;
+      box-shadow: 0 4px 20px rgba(0,0,0,.6);
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── BUDGET SECTION ─────────────────────────────────── */
+    .budget-row {
+      display: flex; align-items: center; gap: .6rem;
+      padding: .55rem .8rem;
+      background: var(--card2);
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      margin-bottom: .4rem;
+    }
+    .budget-row .b-cat { flex: 1; font-size: .85rem; }
+    .budget-row .b-vals { font-size: .78rem; color: var(--text-muted); text-align: right; min-width: 130px; }
+    .budget-row .b-vals strong { color: var(--text); }
+    .b-mini-bar { width: 80px; height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+    .b-mini-fill { height: 100%; border-radius: 99px; transition: width .4s; }
+
+    /* ── SECTION HEADER ─────────────────────────────────── */
+    .section-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .section-hdr h2 { font-size: .9rem; font-weight: 700; color: var(--gold-lt); }
+    .section-hdr small { font-size: .72rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-brand">
+    <div class="icon">RV</div>
+    <div>
+      <h1>Panel Personal</h1>
+      <p>Rafael Vanegas</p>
+    </div>
+  </div>
+  <div class="header-date">
+    <strong id="hdr-date"></strong>
+    <span id="hdr-time"></span>
+  </div>
+</header>
+
+<!-- TABS BAR -->
+<div class="tabs-bar" id="tabsBar">
+  <button class="tab-btn active" data-tab="dashboard">
+    <span class="ti">◈</span> Dashboard
+  </button>
+  <button class="tab-btn" data-tab="finanzas">
+    <span class="ti">◎</span> Finanzas
+  </button>
+  <button class="tab-btn" data-tab="pendientes">
+    <span class="ti">◉</span> Pendientes
+  </button>
+  <button class="tab-btn" data-tab="notas">
+    <span class="ti">◆</span> Notas
+  </button>
+</div>
+
+<!-- MAIN CONTENT -->
+<main>
+
+  <!-- ══════════════ DASHBOARD ══════════════ -->
+  <div class="tab-panel active" id="tab-dashboard">
+
+    <div class="totals-grid">
+      <div class="stat-box">
+        <div class="label">Balance</div>
+        <div class="value gold" id="d-balance">$0</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Ingresos</div>
+        <div class="value green" id="d-income">$0</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Gastos</div>
+        <div class="value red" id="d-expense">$0</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Tareas hoy</div>
+        <div class="value gold" id="d-tasks">0</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Tareas urgentes -->
+      <div class="card dash-section">
+        <div class="card-title">⚡ Tareas Prioritarias</div>
+        <div id="d-tasks-list"></div>
+      </div>
+
+      <!-- Últimas notas -->
+      <div class="card dash-section">
+        <div class="card-title">📝 Últimas Notas</div>
+        <div id="d-notes-list"></div>
+      </div>
+    </div>
+
+    <!-- Progreso ahorro -->
+    <div class="card" style="margin-top:1rem">
+      <div class="card-title">🎯 Meta de Ahorro</div>
+      <div id="d-saving-wrap">
+        <div style="display:flex;justify-content:space-between;margin-bottom:.5rem">
+          <span style="font-size:.82rem">Progreso</span>
+          <span style="font-size:.82rem;color:var(--gold)" id="d-saving-pct">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="d-saving-bar" style="width:0%"></div>
+        </div>
+        <div class="progress-label" id="d-saving-label">Configure su meta de ahorro en el módulo de Finanzas</div>
+      </div>
+    </div>
+
+  </div><!-- /dashboard -->
+
+  <!-- ══════════════ FINANZAS ══════════════ -->
+  <div class="tab-panel" id="tab-finanzas">
+
+    <!-- Totales -->
+    <div class="grid-3" style="margin-bottom:1rem">
+      <div class="stat-box">
+        <div class="label">Ingresos mes</div>
+        <div class="value green" id="f-income">$0</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Gastos mes</div>
+        <div class="value red" id="f-expense">$0</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Balance</div>
+        <div class="value gold" id="f-balance">$0</div>
+      </div>
+    </div>
+
+    <!-- Nueva transacción -->
+    <div class="card" style="margin-bottom:1rem">
+      <div class="card-title">➕ Nueva Transacción</div>
+      <div class="fin-form">
+        <div class="form-group">
+          <label>Descripción</label>
+          <input class="form-control" id="f-desc" type="text" placeholder="Ej: Salario" />
+        </div>
+        <div class="form-group">
+          <label>Monto ($)</label>
+          <input class="form-control" id="f-amount" type="number" min="0" step="0.01" placeholder="0.00" />
+        </div>
+        <div class="form-group">
+          <label>Tipo</label>
+          <select class="form-control" id="f-type">
+            <option value="income">Ingreso</option>
+            <option value="expense">Gasto</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Categoría</label>
+          <select class="form-control" id="f-cat">
+            <option value="salario">Salario</option>
+            <option value="freelance">Freelance</option>
+            <option value="alimentacion">Alimentación</option>
+            <option value="transporte">Transporte</option>
+            <option value="servicios">Servicios</option>
+            <option value="entretenimiento">Entretenimiento</option>
+            <option value="salud">Salud</option>
+            <option value="educacion">Educación</option>
+            <option value="otro">Otro</option>
+          </select>
+        </div>
+        <div class="form-group" style="flex-shrink:0">
+          <label>&nbsp;</label>
+          <button class="btn btn-gold" onclick="addTransaction()">Agregar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Historial -->
+      <div class="card">
+        <div class="card-title">📋 Historial</div>
+        <div class="transaction-list" id="f-list">
+          <div class="empty-state"><div class="ei">💰</div>Sin transacciones aún</div>
+        </div>
+      </div>
+      <!-- Gráfica balance -->
+      <div class="card">
+        <div class="card-title">📊 Balance Visual</div>
+        <div class="chart-wrap">
+          <span class="chart-label">Ingresos vs Gastos</span>
+          <canvas id="balanceChart"></canvas>
+        </div>
+        <!-- Mini categorías -->
+        <div style="margin-top:.85rem" id="f-budget-list"></div>
+      </div>
+    </div>
+
+    <!-- Meta de ahorro -->
+    <div class="card" style="margin-top:1rem">
+      <div class="card-title">🎯 Meta de Ahorro</div>
+      <div style="display:flex;gap:.5rem;align-items:flex-end;flex-wrap:wrap">
+        <div class="form-group" style="flex:1;min-width:150px;margin-bottom:0">
+          <label>Meta mensual ($)</label>
+          <input class="form-control" id="f-goal" type="number" min="0" placeholder="0.00" />
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label>&nbsp;</label>
+          <button class="btn btn-gold" onclick="saveSavingGoal()">Guardar Meta</button>
+        </div>
+      </div>
+      <div style="margin-top:.85rem">
+        <div style="display:flex;justify-content:space-between;margin-bottom:.35rem">
+          <span style="font-size:.8rem">Progreso de ahorro</span>
+          <span style="font-size:.8rem;color:var(--gold)" id="f-saving-pct">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="f-saving-bar" style="width:0%"></div>
+        </div>
+        <div class="progress-label" id="f-saving-label">Defina su meta de ahorro</div>
+      </div>
+    </div>
+
+    <!-- Deudas -->
+    <div class="card" style="margin-top:1rem">
+      <div class="card-title">💳 Deudas & Pagos Pendientes</div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:.85rem">
+        <div class="form-group" style="flex:2;min-width:130px;margin-bottom:0">
+          <label>Descripción</label>
+          <input class="form-control" id="d-desc" type="text" placeholder="Ej: Tarjeta crédito" />
+        </div>
+        <div class="form-group" style="flex:1;min-width:100px;margin-bottom:0">
+          <label>Monto ($)</label>
+          <input class="form-control" id="d-amount" type="number" min="0" placeholder="0.00" />
+        </div>
+        <div class="form-group" style="flex:1;min-width:110px;margin-bottom:0">
+          <label>Vence (fecha)</label>
+          <input class="form-control" id="d-due" type="date" />
+        </div>
+        <button class="btn btn-gold" onclick="addDebt()">Agregar</button>
+      </div>
+      <div id="d-list">
+        <div class="empty-state"><div class="ei">✅</div>Sin deudas registradas</div>
+      </div>
+    </div>
+
+  </div><!-- /finanzas -->
+
+  <!-- ══════════════ PENDIENTES ══════════════ -->
+  <div class="tab-panel" id="tab-pendientes">
+
+    <div class="card" style="margin-bottom:1rem">
+      <div class="card-title">➕ Nueva Tarea</div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-end">
+        <div class="form-group" style="flex:2;min-width:150px;margin-bottom:0">
+          <label>Descripción de la tarea</label>
+          <input class="form-control" id="t-text" type="text" placeholder="¿Qué necesitas hacer?" />
+        </div>
+        <div class="form-group" style="flex:1;min-width:120px;margin-bottom:0">
+          <label>Prioridad</label>
+          <select class="form-control" id="t-priority">
+            <option value="high">🔴 Alta</option>
+            <option value="med">🟡 Media</option>
+            <option value="low">🟢 Baja</option>
+          </select>
+        </div>
+        <button class="btn btn-gold" onclick="addTask()">Agregar</button>
+      </div>
+    </div>
+
+    <!-- Estadísticas rápidas -->
+    <div class="grid-3" style="margin-bottom:1rem">
+      <div class="stat-box">
+        <div class="label">Total</div>
+        <div class="value gold" id="p-total">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Pendientes</div>
+        <div class="value red" id="p-pending">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Completadas</div>
+        <div class="value green" id="p-done">0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;flex-wrap:wrap;gap:.4rem">
+        <div class="card-title" style="margin-bottom:0">📋 Lista de Tareas</div>
+        <button class="btn btn-ghost btn-sm" onclick="clearDoneTasks()">Limpiar completadas</button>
+      </div>
+      <div class="priority-filters">
+        <button class="filter-btn active-all" data-filter="all" onclick="setFilter(this,'all')">Todas</button>
+        <button class="filter-btn" data-filter="high" onclick="setFilter(this,'high')">🔴 Alta</button>
+        <button class="filter-btn" data-filter="med"  onclick="setFilter(this,'med')">🟡 Media</button>
+        <button class="filter-btn" data-filter="low"  onclick="setFilter(this,'low')">🟢 Baja</button>
+      </div>
+      <div id="t-list">
+        <div class="empty-state"><div class="ei">✔️</div>Sin tareas. ¡Añade una!</div>
+      </div>
+    </div>
+
+  </div><!-- /pendientes -->
+
+  <!-- ══════════════ NOTAS ══════════════ -->
+  <div class="tab-panel" id="tab-notas">
+
+    <div class="card note-editor" style="margin-bottom:1rem">
+      <div class="card-title">✏️ Nueva Nota</div>
+      <div class="note-hdr">
+        <input class="form-control" id="n-title" type="text" placeholder="Título de la nota..." style="font-size:.88rem" />
+        <span id="n-date-display"></span>
+      </div>
+      <textarea class="form-control" id="n-body" placeholder="Escribe aquí tu nota..." rows="5"></textarea>
+      <div class="note-actions">
+        <button class="btn btn-gold" onclick="saveNote()">💾 Guardar Nota</button>
+        <button class="btn btn-ghost btn-sm" onclick="clearNoteEditor()">Limpiar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-hdr">
+        <div class="card-title" style="margin-bottom:0">📒 Mis Notas</div>
+        <small id="n-count">0 notas</small>
+      </div>
+      <div id="n-list">
+        <div class="empty-state"><div class="ei">📝</div>Sin notas aún</div>
+      </div>
+    </div>
+
+  </div><!-- /notas -->
+
+</main>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   ESTADO GLOBAL & PERSISTENCIA
+══════════════════════════════════════════════════ */
+const KEYS = { fin:'rp_fin', tasks:'rp_tasks', notes:'rp_notes', goal:'rp_goal', debts:'rp_debts' };
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) || [] } catch { return [] } };
+const save = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+const loadVal = (k,d) => { const v=localStorage.getItem(k); return v !== null ? parseFloat(v)||d : d; };
+const saveVal = (k,v) => localStorage.setItem(k, v);
+
+let transactions = load(KEYS.fin);
+let tasks        = load(KEYS.tasks);
+let notes        = load(KEYS.notes);
+let debts        = load(KEYS.debts);
+let savingGoal   = loadVal(KEYS.goal, 0);
+let taskFilter   = 'all';
+
+/* ══════════════════════════════════════════════════
+   UTILIDADES
+══════════════════════════════════════════════════ */
+const fmt = n => '$' + parseFloat(n||0).toLocaleString('es-CO', {minimumFractionDigits:2, maximumFractionDigits:2});
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const dateStr = d => {
+  const dt = d ? new Date(d) : new Date();
+  return dt.toLocaleDateString('es-CO',{year:'numeric',month:'short',day:'numeric'});
+};
+const isoDate = () => new Date().toISOString().slice(0,10);
+
+function toast(msg, dur=2500) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>el.classList.remove('show'), dur);
+}
+
+/* ══════════════════════════════════════════════════
+   HEADER – RELOJ
+══════════════════════════════════════════════════ */
+function updateClock() {
+  const now = new Date();
+  document.getElementById('hdr-date').textContent = now.toLocaleDateString('es-CO',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('hdr-time').textContent = now.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('n-date-display').textContent = now.toLocaleDateString('es-CO',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+updateClock(); setInterval(updateClock,30000);
+
+/* ══════════════════════════════════════════════════
+   TABS
+══════════════════════════════════════════════════ */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'dashboard') renderDashboard();
+  });
+});
+
+/* ══════════════════════════════════════════════════
+   FINANZAS
+══════════════════════════════════════════════════ */
+function calcFinance() {
+  const income  = transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const expense = transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+  return { income, expense, balance: income - expense };
+}
+
+function addTransaction() {
+  const desc   = document.getElementById('f-desc').value.trim();
+  const amount = parseFloat(document.getElementById('f-amount').value);
+  const type   = document.getElementById('f-type').value;
+  const cat    = document.getElementById('f-cat').value;
+  if (!desc) { toast('⚠️ Escribe una descripción'); return; }
+  if (!amount || amount <= 0) { toast('⚠️ Ingresa un monto válido'); return; }
+  transactions.unshift({ id:uid(), desc, amount, type, cat, date:isoDate() });
+  save(KEYS.fin, transactions);
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-amount').value = '';
+  renderFinance(); toast('✅ Transacción agregada');
+}
+
+function deleteTransaction(id) {
+  transactions = transactions.filter(t=>t.id!==id);
+  save(KEYS.fin, transactions); renderFinance(); toast('🗑️ Eliminado');
+}
+
+function saveSavingGoal() {
+  const g = parseFloat(document.getElementById('f-goal').value);
+  if (!g || g<=0) { toast('⚠️ Ingresa una meta válida'); return; }
+  savingGoal = g; saveVal(KEYS.goal, g); renderFinance(); toast('🎯 Meta guardada');
+}
+
+function renderFinance() {
+  const { income, expense, balance } = calcFinance();
+  document.getElementById('f-income').textContent  = fmt(income);
+  document.getElementById('f-expense').textContent = fmt(expense);
+  const bEl = document.getElementById('f-balance');
+  bEl.textContent = fmt(balance);
+  bEl.className = 'value ' + (balance>=0?'green':'red');
+
+  // Lista transacciones
+  const list = document.getElementById('f-list');
+  if (!transactions.length) {
+    list.innerHTML = '<div class="empty-state"><div class="ei">💰</div>Sin transacciones aún</div>';
+  } else {
+    list.innerHTML = transactions.map(t => `
+      <div class="transaction-item">
+        <div class="dot ${t.type}"></div>
+        <div class="info">
+          <div class="desc">${esc(t.desc)}</div>
+          <div class="meta">${t.cat} · ${dateStr(t.date)}</div>
+        </div>
+        <div class="amount ${t.type}">${t.type==='income'?'+':'-'}${fmt(t.amount)}</div>
+        <button class="del-btn" onclick="deleteTransaction('${t.id}')">✕</button>
+      </div>`).join('');
+  }
+
+  // Progreso ahorro
+  const currentGoal = savingGoal;
+  document.getElementById('f-goal').value = currentGoal || '';
+  const pct = currentGoal > 0 ? Math.min(100, Math.round((balance / currentGoal)*100)) : 0;
+  document.getElementById('f-saving-pct').textContent = pct+'%';
+  document.getElementById('f-saving-bar').style.width = Math.max(0,pct)+'%';
+  document.getElementById('f-saving-label').textContent = currentGoal > 0
+    ? `${fmt(balance)} ahorrado de ${fmt(currentGoal)} meta`
+    : 'Defina su meta de ahorro';
+
+  // Categorías de gasto
+  renderBudgetBars();
+  // Gráfica
+  drawBarChart();
+  // Deudas
+  renderDebts();
+}
+
+function renderBudgetBars() {
+  const cats = {};
+  transactions.filter(t=>t.type==='expense').forEach(t => {
+    cats[t.cat] = (cats[t.cat]||0) + t.amount;
+  });
+  const total = Object.values(cats).reduce((s,v)=>s+v,0);
+  const el = document.getElementById('f-budget-list');
+  if (!Object.keys(cats).length) { el.innerHTML=''; return; }
+  el.innerHTML = '<div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Gastos por categoría</div>'
+    + Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([cat,val])=>{
+      const pct = total>0 ? Math.round(val/total*100) : 0;
+      const color = pct>40?'var(--red)':pct>20?'var(--yellow)':'var(--green)';
+      return `<div class="budget-row">
+        <div class="b-cat">${cat}</div>
+        <div class="b-mini-bar"><div class="b-mini-fill" style="width:${pct}%;background:${color}"></div></div>
+        <div class="b-vals"><strong>${fmt(val)}</strong> (${pct}%)</div>
+      </div>`;
+    }).join('');
+}
+
+/* ══════════════ GRÁFICA DE BARRAS (canvas) ══════════════ */
+function drawBarChart() {
+  const canvas = document.getElementById('balanceChart');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth * 2;
+  canvas.height = 240;
+  ctx.scale(2, 2);
+  const W = canvas.offsetWidth / 2;
+  const H = 120;
+  ctx.clearRect(0,0,W,H);
+
+  // últimos 6 meses de datos (ingresos vs gastos)
+  const months = {};
+  transactions.forEach(t => {
+    const key = t.date ? t.date.slice(0,7) : isoDate().slice(0,7);
+    if (!months[key]) months[key] = { income:0, expense:0 };
+    months[key][t.type==='income'?'income':'expense'] += t.amount;
+  });
+  const keys = Object.keys(months).sort().slice(-6);
+  if (!keys.length) {
+    ctx.fillStyle='rgba(255,255,255,.1)';
+    ctx.font='11px Segoe UI';
+    ctx.fillText('Sin datos aún',W/2-40,H/2);
+    return;
+  }
+  const maxV = Math.max(...keys.flatMap(k=>[months[k].income, months[k].expense]), 1);
+  const pad=20, barW=Math.min(20,(W-pad*2)/(keys.length*2+1));
+  const barArea = H - 30;
+  keys.forEach((k,i) => {
+    const x = pad + i*(barW*2+6);
+    const incH = (months[k].income/maxV)*barArea;
+    const expH = (months[k].expense/maxV)*barArea;
+    // income bar
+    ctx.fillStyle='rgba(62,207,142,.8)';
+    ctx.beginPath(); ctx.roundRect(x, H-20-incH, barW, incH, 3); ctx.fill();
+    // expense bar
+    ctx.fillStyle='rgba(224,85,85,.8)';
+    ctx.beginPath(); ctx.roundRect(x+barW+2, H-20-expH, barW, expH, 3); ctx.fill();
+    // label
+    ctx.fillStyle='rgba(255,255,255,.35)';
+    ctx.font='7px Segoe UI';
+    const mo = k.slice(5,7);
+    const names = ['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    ctx.fillText(names[parseInt(mo)]||mo, x, H-5);
+  });
+  // legend
+  ctx.fillStyle='rgba(62,207,142,.8)'; ctx.fillRect(W-70,8,8,8);
+  ctx.fillStyle='rgba(255,255,255,.5)'; ctx.font='7px Segoe UI'; ctx.fillText('Ingr.',W-59,15);
+  ctx.fillStyle='rgba(224,85,85,.8)'; ctx.fillRect(W-35,8,8,8);
+  ctx.fillStyle='rgba(255,255,255,.5)'; ctx.fillText('Gast.',W-24,15);
+}
+
+/* ══════════════ DEUDAS ══════════════ */
+function addDebt() {
+  const desc   = document.getElementById('d-desc').value.trim();
+  const amount = parseFloat(document.getElementById('d-amount').value);
+  const due    = document.getElementById('d-due').value;
+  if (!desc) { toast('⚠️ Escribe una descripción'); return; }
+  if (!amount || amount<=0) { toast('⚠️ Ingresa un monto'); return; }
+  debts.unshift({ id:uid(), desc, amount, due, paid:false });
+  save(KEYS.debts, debts);
+  document.getElementById('d-desc').value='';
+  document.getElementById('d-amount').value='';
+  document.getElementById('d-due').value='';
+  renderDebts(); toast('💳 Deuda agregada');
+}
+
+function toggleDebt(id) {
+  const d = debts.find(x=>x.id===id);
+  if (d) { d.paid=!d.paid; save(KEYS.debts,debts); renderDebts(); }
+}
+
+function deleteDebt(id) {
+  debts = debts.filter(x=>x.id!==id);
+  save(KEYS.debts,debts); renderDebts(); toast('🗑️ Eliminado');
+}
+
+function renderDebts() {
+  const el = document.getElementById('d-list');
+  if (!debts.length) {
+    el.innerHTML='<div class="empty-state"><div class="ei">✅</div>Sin deudas registradas</div>'; return;
+  }
+  el.innerHTML = debts.map(d=>`
+    <div class="deuda-item">
+      <div class="d-info">
+        <div class="d-name">${esc(d.desc)}</div>
+        <div class="d-meta">${d.due ? 'Vence: '+dateStr(d.due) : 'Sin fecha de vencimiento'}</div>
+      </div>
+      <span class="d-amount">${fmt(d.amount)}</span>
+      <span class="${d.paid?'badge-paid':'badge-pending'}">${d.paid?'Pagado':'Pendiente'}</span>
+      <button class="btn btn-ghost btn-sm" onclick="toggleDebt('${d.id}')" style="margin-left:.3rem">${d.paid?'↩':'✓'}</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteDebt('${d.id}')">✕</button>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════════════════
+   PENDIENTES
+══════════════════════════════════════════════════ */
+function addTask() {
+  const text = document.getElementById('t-text').value.trim();
+  const priority = document.getElementById('t-priority').value;
+  if (!text) { toast('⚠️ Escribe una tarea'); return; }
+  tasks.unshift({ id:uid(), text, priority, done:false, date:isoDate() });
+  save(KEYS.tasks, tasks);
+  document.getElementById('t-text').value='';
+  renderTasks(); toast('✅ Tarea agregada');
+}
+
+function toggleTask(id) {
+  const t = tasks.find(x=>x.id===id);
+  if (t) { t.done=!t.done; save(KEYS.tasks,tasks); renderTasks(); }
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(x=>x.id!==id);
+  save(KEYS.tasks,tasks); renderTasks(); toast('🗑️ Tarea eliminada');
+}
+
+function clearDoneTasks() {
+  tasks = tasks.filter(t=>!t.done);
+  save(KEYS.tasks,tasks); renderTasks(); toast('🧹 Completadas eliminadas');
+}
+
+function setFilter(btn, filter) {
+  taskFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.className='filter-btn');
+  const map = { all:'active-all', high:'active-high', med:'active-med', low:'active-low' };
+  btn.classList.add(map[filter]);
+  renderTasks();
+}
+
+function renderTasks() {
+  const filtered = taskFilter==='all' ? tasks : tasks.filter(t=>t.priority===taskFilter);
+  const total   = tasks.length;
+  const pending = tasks.filter(t=>!t.done).length;
+  const done    = tasks.filter(t=>t.done).length;
+  document.getElementById('p-total').textContent   = total;
+  document.getElementById('p-pending').textContent = pending;
+  document.getElementById('p-done').textContent    = done;
+
+  const el = document.getElementById('t-list');
+  if (!filtered.length) {
+    el.innerHTML='<div class="empty-state"><div class="ei">✔️</div>'+(tasks.length?'Sin tareas con ese filtro':'Agrega tu primera tarea')+'</div>'; return;
+  }
+  const pLabels = { high:'Alta', med:'Media', low:'Baja' };
+  el.innerHTML = filtered.map(t=>`
+    <div class="task-item ${t.priority} ${t.done?'done':''}">
+      <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')" />
+      <div class="t-info">
+        <div class="t-text">${esc(t.text)}</div>
+        <div class="t-meta">${dateStr(t.date)}</div>
+      </div>
+      <span class="priority-badge ${t.priority}">${pLabels[t.priority]}</span>
+      <button class="btn btn-danger btn-sm" onclick="deleteTask('${t.id}')">✕</button>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════════════════
+   NOTAS
+══════════════════════════════════════════════════ */
+function saveNote() {
+  const title = document.getElementById('n-title').value.trim();
+  const body  = document.getElementById('n-body').value.trim();
+  if (!title) { toast('⚠️ Escribe un título'); return; }
+  if (!body)  { toast('⚠️ Escribe el contenido'); return; }
+  notes.unshift({ id:uid(), title, body, date:new Date().toISOString() });
+  save(KEYS.notes, notes);
+  clearNoteEditor();
+  renderNotes(); toast('📝 Nota guardada');
+}
+
+function deleteNote(id) {
+  notes = notes.filter(n=>n.id!==id);
+  save(KEYS.notes,notes); renderNotes(); toast('🗑️ Nota eliminada');
+}
+
+function editNote(id) {
+  const n = notes.find(x=>x.id===id);
+  if (!n) return;
+  document.getElementById('n-title').value = n.title;
+  document.getElementById('n-body').value  = n.body;
+  deleteNote(id);
+  document.getElementById('n-title').focus();
+  toast('✏️ Editando nota');
+}
+
+function clearNoteEditor() {
+  document.getElementById('n-title').value='';
+  document.getElementById('n-body').value='';
+}
+
+function renderNotes() {
+  document.getElementById('n-count').textContent = notes.length+' '+(notes.length===1?'nota':'notas');
+  const el = document.getElementById('n-list');
+  if (!notes.length) {
+    el.innerHTML='<div class="empty-state"><div class="ei">📝</div>Sin notas aún</div>'; return;
+  }
+  el.innerHTML = notes.map(n=>`
+    <div class="note-card">
+      <div class="n-hdr">
+        <div class="n-title">${esc(n.title)}</div>
+        <div class="n-date">${dateStr(n.date)}</div>
+      </div>
+      <div class="n-body">${esc(n.body)}</div>
+      <div class="n-footer">
+        <button class="btn btn-ghost btn-sm" onclick="editNote('${n.id}')">✏️ Editar</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteNote('${n.id}')">✕ Eliminar</button>
+      </div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════════════════
+   DASHBOARD
+══════════════════════════════════════════════════ */
+function renderDashboard() {
+  const { income, expense, balance } = calcFinance();
+  document.getElementById('d-income').textContent  = fmt(income);
+  document.getElementById('d-expense').textContent = fmt(expense);
+  const bEl = document.getElementById('d-balance');
+  bEl.textContent = fmt(balance);
+  bEl.className = 'value '+(balance>=0?'gold':'red');
+
+  const pendingTasks = tasks.filter(t=>!t.done);
+  document.getElementById('d-tasks').textContent = pendingTasks.length;
+
+  // Top tareas prioritarias
+  const tEl = document.getElementById('d-tasks-list');
+  const topTasks = pendingTasks.sort((a,b)=>{
+    const order={high:0,med:1,low:2}; return order[a.priority]-order[b.priority];
+  }).slice(0,5);
+  if (!topTasks.length) {
+    tEl.innerHTML='<div class="empty-state"><div class="ei">🎉</div>¡Todo al día!</div>';
+  } else {
+    tEl.innerHTML = topTasks.map(t=>`
+      <div class="dash-task-row">
+        <div class="dot-p ${t.priority}"></div>
+        <span style="flex:1">${esc(t.text)}</span>
+        <span class="priority-badge ${t.priority}">${{high:'Alta',med:'Media',low:'Baja'}[t.priority]}</span>
+      </div>`).join('');
+  }
+
+  // Últimas notas
+  const nEl = document.getElementById('d-notes-list');
+  if (!notes.length) {
+    nEl.innerHTML='<div class="empty-state"><div class="ei">📒</div>Sin notas aún</div>';
+  } else {
+    nEl.innerHTML = notes.slice(0,3).map(n=>`
+      <div class="dash-note-preview">
+        <div class="dn-title">${esc(n.title)}</div>
+        <div class="dn-body">${esc(n.body)}</div>
+      </div>`).join('');
+  }
+
+  // Meta de ahorro
+  const pct = savingGoal>0 ? Math.min(100,Math.round((balance/savingGoal)*100)) : 0;
+  document.getElementById('d-saving-pct').textContent = Math.max(0,pct)+'%';
+  document.getElementById('d-saving-bar').style.width = Math.max(0,pct)+'%';
+  document.getElementById('d-saving-label').textContent = savingGoal>0
+    ? `${fmt(balance)} ahorrado de ${fmt(savingGoal)} meta`
+    : 'Configure su meta de ahorro en el módulo de Finanzas';
+}
+
+/* ══════════════════════════════════════════════════
+   ESCAPE HTML
+══════════════════════════════════════════════════ */
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ══════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════ */
+renderFinance();
+renderTasks();
+renderNotes();
+renderDashboard();
+
+// Redibujar gráfica al redimensionar
+let resizeTimer;
+window.addEventListener('resize', ()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(drawBarChart, 200);
+});
+</script>
+</body>
+</html>
